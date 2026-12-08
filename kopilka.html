@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя копилка</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#0b1730,#12294d);color:#eaf4ff;min-height:100vh;padding:16px}
+main{max-width:440px;margin:0 auto;display:grid;gap:14px}
+h1{text-align:center;font-size:24px}
+h2{font-size:16px;margin-bottom:10px}
+.sub,.muted{color:#93aecd;font-size:13px}
+.sub{text-align:center}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px}
+svg{display:block;width:100%;max-width:280px;margin:0 auto}
+#water{transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
+#wave{animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-100px)}}
+#drop{opacity:0}
+.big{text-align:center;font-size:34px;font-weight:700}
+.center{text-align:center}
+.row{display:flex;gap:8px;margin-top:8px}
+input{width:100%;min-width:0;font-size:16px;padding:12px;border-radius:12px;border:1px solid #3b5b86;background:#0c1a33;color:#fff}
+button{font:600 15px system-ui,sans-serif;padding:12px 14px;border:0;border-radius:12px;background:#2f8fe8;color:#fff;cursor:pointer;white-space:nowrap}
+button.wide{flex:1}
+button.minus{background:#c2475a}
+button.ghost{background:rgba(255,255,255,.12)}
+label{display:block;font-size:13px;color:#93aecd;margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stats b{display:block;font-size:15px;overflow-wrap:anywhere}
+ul{list-style:none;max-height:240px;overflow:auto}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.in{color:#6ee7a8}.out{color:#ff8fa0}
+#msg{min-height:18px;font-size:13px;color:#ffd479;margin-top:8px;text-align:center}
+@media (prefers-reduced-motion:reduce){#wave{animation:none}#water{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Моя копилка</h1>
+    <p class="sub">Виртуальный счёт, деньги не настоящие</p>
+  </div>
+
+  <section class="card">
+    <svg viewBox="0 0 240 320" role="img" aria-label="Стеклянная банка с водой">
+      <defs>
+        <clipPath id="inside"><path d="M70 62 H170 V76 C170 92 208 96 208 130 V274 Q208 302 180 302 H60 Q32 302 32 274 V130 C32 96 70 92 70 76 Z"/></clipPath>
+        <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd3ff"/><stop offset="1" stop-color="#1668c9"/></linearGradient>
+      </defs>
+      <g clip-path="url(#inside)">
+        <rect width="240" height="320" fill="#ffffff" opacity=".05"/>
+        <g id="water" style="transform:translateY(310px)">
+          <path id="wave" fill="url(#blue)" opacity=".9" d="M0 0 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V320 H0 Z"/>
+        </g>
+      </g>
+      <path d="M70 62 H170 V76 C170 92 208 96 208 130 V274 Q208 302 180 302 H60 Q32 302 32 274 V130 C32 96 70 92 70 76 Z" fill="none" stroke="#cfe9ff" stroke-width="4" opacity=".8"/>
+      <rect x="62" y="46" width="116" height="18" rx="7" fill="#cfe9ff" opacity=".45"/>
+      <path d="M48 140 V262" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".3"/>
+      <path id="drop" d="M120 0 C126 11 132 17 132 25 a12 12 0 0 1 -24 0 C108 17 114 11 120 0 Z" fill="#6fd3ff"/>
+    </svg>
+    <div class="big" id="balance"></div>
+    <p class="center muted" id="inGram"></p>
+    <p class="center" id="goalText"></p>
+  </section>
+
+  <section class="card">
+    <h2>Пополнить или снять</h2>
+    <input id="amount" inputmode="decimal" placeholder="Сумма в $">
+    <input id="note" placeholder="Комментарий (необязательно)" maxlength="60" style="margin-top:8px">
+    <div class="row">
+      <button class="wide" id="add">＋ Добавить</button>
+      <button class="wide minus" id="sub">− Вычесть</button>
+    </div>
+    <div id="msg" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>Моя цель</h2>
+    <input id="goalName" placeholder="На что копим?" maxlength="40">
+    <div class="row">
+      <input id="goal" inputmode="decimal" placeholder="Сумма цели в $">
+      <button id="saveGoal">Сохранить</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Доллары ⇄ Gram</h2>
+    <label for="usd">Доллары ($)</label>
+    <input id="usd" inputmode="decimal" placeholder="0">
+    <label for="gram">Gram (GRAM)</label>
+    <input id="gram" inputmode="decimal" placeholder="0">
+    <label for="rate">Курс: сколько $ стоит 1 GRAM</label>
+    <div class="row" style="margin-top:0">
+      <input id="rate" inputmode="decimal">
+      <button class="ghost" id="refresh">Обновить</button>
+    </div>
+    <p class="muted" id="rateInfo" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card">
+    <h2>Подсчёт прибыли</h2>
+    <div class="stats">
+      <div><span class="muted">Пришло</span><b class="in" id="sIn"></b></div>
+      <div><span class="muted">Ушло</span><b class="out" id="sOut"></b></div>
+      <div><span class="muted">За месяц</span><b id="sMonth"></b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>История</h2>
+    <ul id="history"></ul>
+    <div class="row">
+      <button class="wide ghost" id="undo">Отменить последнее</button>
+      <button class="wide ghost" id="reset">Очистить всё</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'kopilka-v1';
+let state = {ops: [], goal: 100000, goalName: '', rate: 0.80, rateInfo: 'Примерный курс на 7 декабря 2026'};
+let canSave = true;
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { canSave = false; }
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; } catch (e) { canSave = false; }
+  if (!canSave) $('msg').textContent = 'Браузер не даёт сохранять: после закрытия данные пропадут';
+}
+// суммы хранятся в центах, чтобы не было ошибок округления
+const money = c => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const num = s => { const t = String(s).replace(/\s/g, '').replace(',', '.'); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN; };
+const balance = () => state.ops.reduce((a, o) => a + o.cents, 0);
+
+function render() {
+  const b = balance();
+  const share = state.goal > 0 ? Math.min(b / state.goal, 1) : 0;
+  $('balance').textContent = money(b);
+  $('inGram').textContent = '≈ ' + (b / 100 / state.rate).toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' GRAM';
+  $('water').style.transform = 'translateY(' + (share === 0 ? 320 : 302 - share * 232) + 'px)';
+  const name = state.goalName ? ' «' + state.goalName + '»' : '';
+  $('goalText').textContent = b >= state.goal
+    ? '🎉 Цель' + name + ' достигнута!'
+    : 'Цель' + name + ': ' + money(state.goal) + ' · ' + Math.floor(share * 100) + '% · осталось ' + money(state.goal - b);
+
+  const month = new Date().toISOString().slice(0, 7);
+  let plus = 0, minus = 0, m = 0;
+  state.ops.forEach(o => {
+    if (o.cents > 0) plus += o.cents; else minus -= o.cents;
+    if (o.date.startsWith(month)) m += o.cents;
+  });
+  $('sIn').textContent = money(plus);
+  $('sOut').textContent = money(minus);
+  $('sMonth').textContent = money(m);
+
+  $('history').replaceChildren(...state.ops.slice().reverse().map(o => {
+    const li = document.createElement('li');
+    const left = document.createElement('span');
+    const right = document.createElement('b');
+    left.textContent = new Date(o.date).toLocaleDateString('ru-RU') + (o.note ? ' · ' + o.note : '');
+    right.textContent = (o.cents > 0 ? '+' : '') + money(o.cents);
+    right.className = o.cents > 0 ? 'in' : 'out';
+    li.append(left, right);
+    return li;
+  }));
+  if (!state.ops.length) $('history').innerHTML = '<li class="muted">Пока пусто. Добавьте первую сумму!</li>';
+}
+
+let timer;
+function dropThenRender() {
+  const d = $('drop');
+  if (!d.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return render();
+  const share = Math.min(Math.max(balance(), 0) / state.goal, 1);
+  const end = Math.max(302 - share * 232 - 30, 80);
+  d.animate([
+    {transform: 'translateY(0px)', opacity: 1},
+    {transform: 'translateY(' + end + 'px)', opacity: 1}
+  ], {duration: 700, easing: 'ease-in'});
+  clearTimeout(timer);
+  timer = setTimeout(render, 650);
+}
+
+function operate(sign) {
+  const cents = Math.round(num($('amount').value) * 100);
+  if (!(cents > 0)) { $('msg').textContent = 'Введите сумму больше нуля'; return; }
+  if (sign < 0 && cents > balance()) { $('msg').textContent = 'В копилке только ' + money(balance()); return; }
+  state.ops.push({cents: sign * cents, note: $('note').value.trim(), date: new Date().toISOString()});
+  $('msg').textContent = '';
+  $('amount').value = $('note').value = '';
+  save();
+  if (sign > 0) dropThenRender(); else { clearTimeout(timer); render(); }
+  document.querySelector('svg').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+
+function convert(from) {
+  const v = num($(from).value), to = from === 'usd' ? 'gram' : 'usd';
+  $(to).value = isNaN(v) ? '' : from === 'usd' ? (v / state.rate).toFixed(4) : (v * state.rate).toFixed(2);
+}
+
+function setRate(value, info) {
+  state.rate = value;
+  state.rateInfo = info;
+  $('rate').value = +value.toFixed(4);
+  $('rateInfo').textContent = info;
+  convert('usd');
+  save();
+  render();
+}
+
+async function loadRate() {
+  $('rateInfo').textContent = 'Загружаю курс…';
+  const sources = [
+    ['CoinGecko', 'https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd', j => j['the-open-network'].usd],
+    ['Binance', 'https://api.binance.com/api/v3/ticker/price?symbol=GRAMUSDT', j => Number(j.price)]
+  ];
+  for (const [name, url, pick] of sources) {
+    try {
+      const price = pick(await (await fetch(url)).json());
+      if (price > 0) return setRate(price, 'Курс ' + name + ', ' + new Date().toLocaleString('ru-RU'));
+    } catch (e) {}
+  }
+  $('rateInfo').textContent = 'Не удалось обновить. Сейчас: ' + state.rateInfo + '. Курс можно ввести вручную.';
+}
+
+$('add').onclick = () => operate(1);
+$('sub').onclick = () => operate(-1);
+$('saveGoal').onclick = () => {
+  const g = Math.round(num($('goal').value) * 100);
+  if (!(g > 0)) { $('msg').textContent = 'Цель должна быть больше нуля'; $('goal').focus(); return; }
+  state.goal = g;
+  state.goalName = $('goalName').value.trim();
+  $('msg').textContent = '';
+  save(); render();
+  document.querySelector('svg').scrollIntoView({behavior: 'smooth', block: 'center'});
+};
+$('usd').oninput = () => convert('usd');
+$('gram').oninput = () => convert('gram');
+$('rate').onchange = () => {
+  const r = num($('rate').value);
+  if (r > 0) setRate(r, 'Курс введён вручную'); else $('rate').value = state.rate;
+};
+$('refresh').onclick = loadRate;
+$('undo').onclick = () => { state.ops.pop(); clearTimeout(timer); save(); render(); };
+$('reset').onclick = () => {
+  if (confirm('Удалить все операции?')) { state.ops = []; clearTimeout(timer); save(); render(); }
+};
+
+$('goal').value = state.goal / 100;
+$('goalName').value = state.goalName;
+$('rate').value = state.rate;
+$('rateInfo').textContent = state.rateInfo;
+render();
+loadRate();
+</script>
+</body>
+</html>
